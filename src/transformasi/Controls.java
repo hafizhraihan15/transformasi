@@ -4,8 +4,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 
-public class ControlPanel extends VBox {
+public class Controls extends VBox {
 
     public TextField tx = new TextField();
     public TextField ty = new TextField();
@@ -19,9 +20,7 @@ public class ControlPanel extends VBox {
     public Button btnScale = new Button("Scale");
     public Button btnReset = new Button("Reset");
 
-    public ControlPanel() {
-
-        // PANEL STYLE
+    public Controls() {
         setPadding(new Insets(22));
         setSpacing(20);
         setAlignment(Pos.CENTER);
@@ -35,13 +34,14 @@ public class ControlPanel extends VBox {
                         "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 25, 0, 0, 10);"
         );
 
-        // SHAPE SELECTOR
-        Label pilih = new Label("Pilih Objek:");
-        pilih.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
+        Label l = new Label("Pilih Objek:");
+        l.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
 
         shapeBox.getItems().addAll("Persegi Panjang", "Lingkaran", "Segitiga", "Jajargenjang");
         shapeBox.setValue("Persegi Panjang");
+        shapeBox.setPrefWidth(200);
 
+        // STYLE UTAMA
         shapeBox.setStyle(
                 "-fx-background-color: #2a2e37;" +
                         "-fx-text-fill: white;" +
@@ -51,79 +51,69 @@ public class ControlPanel extends VBox {
                         "-fx-border-radius: 8;"
         );
 
-        shapeBox.setCellFactory(list -> new ListCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(item);
-                    setStyle("-fx-text-fill: white; -fx-background-color: #2a2e37;");
-                }
-            }
-        });
-
+        // AGAR TEKS COMBOBOX SELALU PUTIH
         shapeBox.setButtonCell(new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(item);
-                setStyle("-fx-text-fill: white;");
+                setText(empty ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color: #2a2e37;");
             }
         });
 
-        shapeBox.setPrefWidth(200);
+        shapeBox.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color: #2a2e37;");
+            }
+        });
 
-        // GRID INPUT
         GridPane grid = new GridPane();
         grid.setHgap(14);
         grid.setVgap(14);
 
-        createInputRow(grid, "Translate X:", tx, 0);
-        createInputRow(grid, "Translate Y:", ty, 1);
-        createInputRow(grid, "Rotate (°):", angle, 2);
-        createInputRow(grid, "Scale X:", sx, 3);
-        createInputRow(grid, "Scale Y:", sy, 4);
+        inputRow(grid, "Translate X:", tx, 0);
+        inputRow(grid, "Translate Y:", ty, 1);
+        inputRow(grid, "Rotate (°):", angle, 2);
+        inputRow(grid, "Scale X:", sx, 3);
+        inputRow(grid, "Scale Y:", sy, 4);
 
-        // BUTTON STYLING
-        styleButton(btnTranslate);
-        styleButton(btnRotate);
-        styleButton(btnScale);
-        styleButton(btnReset);
+        style(btnTranslate);
+        style(btnRotate);
+        style(btnScale);
+        style(btnReset);
 
-        // Tombol vertikal (berjejer ke bawah)
         btnTranslate.setMaxWidth(Double.MAX_VALUE);
         btnRotate.setMaxWidth(Double.MAX_VALUE);
         btnScale.setMaxWidth(Double.MAX_VALUE);
         btnReset.setMaxWidth(Double.MAX_VALUE);
 
-        VBox btnRow = new VBox(12, btnTranslate, btnRotate, btnScale, btnReset);
-        btnRow.setAlignment(Pos.CENTER);
-        btnRow.setFillWidth(true);
+        VBox btnCol = new VBox(12, btnTranslate, btnRotate, btnScale, btnReset);
+        btnCol.setAlignment(Pos.CENTER);
+        btnCol.setFillWidth(true);
 
-        getChildren().addAll(pilih, shapeBox, grid, btnRow);
+        getChildren().addAll(l, shapeBox, grid, btnCol);
     }
 
-    private void createInputRow(GridPane grid, String labelText, TextField field, int row) {
-        Label l = new Label(labelText);
-        l.setStyle("-fx-text-fill: white; -fx-font-size: 13px;");
-        field.setStyle(
+    private void inputRow(GridPane g, String label, TextField f, int r) {
+        Label L = new Label(label);
+        L.setStyle("-fx-text-fill: white; -fx-font-size: 13px;");
+        f.setStyle(
                 "-fx-background-color: #2e323b; -fx-text-fill: white;" +
                         "-fx-background-radius: 6; -fx-border-radius: 6;" +
                         "-fx-border-color: rgba(255,255,255,0.1);"
         );
-        field.setPrefWidth(100);
-
-        grid.add(l, 0, row);
-        grid.add(field, 1, row);
+        f.setPrefWidth(100);
+        g.add(L, 0, r);
+        g.add(f, 1, r);
     }
 
-    // Styling tombol
-    private void styleButton(Button b) {
-
-        b.setPrefWidth(Double.MAX_VALUE); // AGAR TIDAK TERPOTONG
-
+    private void style(Button b) {
+        b.setPrefWidth(Double.MAX_VALUE);
         b.setStyle(
                 "-fx-background-color: #2f3540;" +
                         "-fx-text-fill: white;" +
@@ -133,7 +123,6 @@ public class ControlPanel extends VBox {
                         "-fx-padding: 8 14 8 14;" +
                         "-fx-font-size: 13px;"
         );
-
         b.setOnMouseEntered(e -> b.setStyle(
                 "-fx-background-color: #3b414d;" +
                         "-fx-text-fill: white;" +
@@ -143,7 +132,6 @@ public class ControlPanel extends VBox {
                         "-fx-padding: 8 14 8 14;" +
                         "-fx-font-size: 13px;"
         ));
-
         b.setOnMouseExited(e -> b.setStyle(
                 "-fx-background-color: #2f3540;" +
                         "-fx-text-fill: white;" +
