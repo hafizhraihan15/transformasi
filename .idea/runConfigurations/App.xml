@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Main" type="Application" factoryName="Application">
+  <configuration default="false" name="App" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="transformasi.App" />
     <module name="transformasi" />
     <option name="VM_PARAMETERS" value="--module-path &quot;C:\javafx\javafx-sdk-21.0.9\lib&quot; --add-modules javafx.controls,javafx.fxml " />
